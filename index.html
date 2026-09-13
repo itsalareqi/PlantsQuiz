@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك اختبارات النبات العام (PlantsQuiz)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #3b82f6;
+      --bg: #0b1329;
+      --card-bg: #162038;
+      --card-border: #233354;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --correct: #10b981;
+      --wrong: #ef4444;
+      --wa-color: #25d366;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #162038 0%, #0b1329 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.5);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* Titles & Badges */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Form & Range Slider */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .range-count-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--secondary);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: #0b1329;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 11px 8px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .chip-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Range Slider Styling */
+    .range-slider-wrap {
+      padding: 8px 4px;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #0b1329;
+      outline: none;
+      border: 1px solid var(--card-border);
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .range-limits {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .main-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.35);
+      margin-top: 10px;
+      transition: transform 0.15s ease, filter 0.2s;
+    }
+
+    .main-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .main-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Quiz Meta & Progress */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .meta-tag {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #0b1329;
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #0b1329;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      margin-bottom: 22px;
+      min-height: 70px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      line-height: 1.65;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    /* Options */
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tf-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #0b1329;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      text-align: right;
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      background: #1a2744;
+      border-color: #3b82f6;
+      transform: translateY(-2px);
+    }
+
+    .option-btn.selected-correct {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-color: var(--correct) !important;
+      color: #34d399 !important;
+    }
+
+    .option-btn.selected-wrong {
+      background: rgba(239, 68, 68, 0.15) !important;
+      border-color: var(--wrong) !important;
+      color: #f87171 !important;
+    }
+
+    .option-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #162038;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-left: 10px;
+      flex-shrink: 0;
+      border: 1px solid var(--card-border);
+    }
+
+    .tf-btn {
+      justify-content: center;
+      font-size: 1.1rem;
+      padding: 16px;
+    }
+
+    .feedback-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback-correct {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    .feedback-wrong {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    /* Result Screen */
+    .result-score {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .stat-card {
+      background: #0b1329;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mistakes-review {
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      padding-right: 4px;
+    }
+
+    .mistake-item {
+      background: #0b1329;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      border-right: 3px solid var(--wrong);
+      line-height: 1.5;
+    }
+
+    /* Screens & Animations */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    canvas#confetti {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Modern Footer */
+    .app-footer {
+      margin-top: 22px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(37, 211, 102, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(37, 211, 102, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .footer-link:hover {
+      background: rgba(37, 211, 102, 0.2);
+      border-color: var(--wa-color);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .footer-link svg {
+      width: 17px;
+      height: 17px;
+      fill: var(--wa-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <canvas id="confetti"></canvas>
+
+    <!-- SCREEN 1: Setup -->
+    <div id="screen-setup" class="screen active">
+      <div class="header">
+        <span class="badge">كلية الزراعة والأغذية والبيئة • جامعة صنعاء</span>
+        <h1>بنك اختبارات علم النبات العام</h1>
+        <p class="subtitle">PlantsQuiz • المقرر الشامل للمحاضرات (1 - 6)</p>
+      </div>
+
+      <div class="form-group">
+        <label>نوعية الأسئلة</label>
+        <div class="btn-grid" id="type-selector">
+          <div class="chip-btn active" data-type="all">المختلط (الكل)</div>
+          <div class="chip-btn" data-type="mcq">اختيارات فقط</div>
+          <div class="chip-btn" data-type="tf">صح وخطأ فقط</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>عدد الأسئلة المطلوب اختبارها:</span>
+          <span class="range-count-badge" id="range-val-badge">25 سؤال</span>
+        </label>
+        <div class="range-slider-wrap">
+          <input type="range" id="question-slider" min="5" max="85" value="25" />
+          <div class="range-limits">
+            <span id="min-limit">5 أسئلة</span>
+            <span id="max-limit">الحد الأقصى: 85</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="main-btn" id="btn-start">ابدأ الاختبار الآن 🌿</button>
+    </div>
+
+    <!-- SCREEN 2: Live Quiz -->
+    <div id="screen-quiz" class="screen">
+      <div class="quiz-meta">
+        <span class="meta-tag">نبات عام (PlantsQuiz)</span>
+        <span class="meta-tag" id="meta-progress">السؤال 1 من 25</span>
+        <span class="meta-tag" id="meta-type">اختيارات</span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-text" id="question-text">نص السؤال...</div>
+      </div>
+
+      <div id="options-box" class="options-container"></div>
+
+      <div id="feedback-box" class="feedback-note"></div>
+
+      <button class="main-btn" id="btn-next" style="display: none; margin-top: 18px;">السؤال التالي ⟵</button>
+    </div>
+
+    <!-- SCREEN 3: Result Summary -->
+    <div id="screen-result" class="screen">
+      <div class="header">
+        <span class="badge" id="result-badge">اكتمل الاختبار!</span>
+        <h1 id="result-title">نتيجتك النهائية</h1>
+        <div class="result-score" id="result-percent">0%</div>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total" style="color: var(--secondary);">0</div>
+          <div class="stat-lbl">إجمالي الأسئلة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-correct" style="color: var(--correct);">0</div>
+          <div class="stat-lbl">إجابة صحيحة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-wrong" style="color: var(--wrong);">0</div>
+          <div class="stat-lbl">إجابة خاطئة</div>
+        </div>
+      </div>
+
+      <div id="mistakes-wrapper" style="display: none;">
+        <label>مراجعة الإجابات والتصويبات العلمية:</label>
+        <div class="mistakes-review" id="mistakes-list"></div>
+      </div>
+
+      <button class="main-btn" id="btn-restart">إعادة الاختبار من جديد ↺</button>
+    </div>
+
+    <!-- Footer Attribution -->
+    <footer class="app-footer">
+      <a href="https://wa.me/967770737621" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <svg viewBox="0 0 24 24">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766 0-3.18-2.587-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.861.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.392-12.416c-5.514 0-10 4.486-10 10 0 1.76.459 3.414 1.261 4.858l-1.292 4.726 4.841-1.269c1.403.766 3.003 1.185 4.69 1.185 5.514 0 10-4.486 10-10s-4.486-10-10-10z"/>
+        </svg>
+        <span>صمم بواسطة حامد العريقي</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================
+       QUESTION BANK: GENERAL BOTANY (85 QUESTIONS FROM LECTURES 1-6)
+       ========================================================= */
+    const plantQuestions = [
+      // --- المحاضرة الأولى: التكاثر والأزهار والبذور والإنبات ---
+      {
+        type: "mcq",
+        q: "من أهم صفات النباتات الزهرية (مغطاة البذور) أن بذورها:",
+        options: ["تكون عارية على السطح", "تحاط بالأغلفة الثمرية", "تتكون بدون بويضات", "لا تحتوي على أجنة"],
+        answer: 1,
+        hint: "تتميز النباتات الزهرية بأن بذورها تنشأ داخل المبيض وتُحاط بالأغلفة الثمرية."
+      },
+      {
+        type: "mcq",
+        q: "يتكون الطلع (العضو الذكري في الزهرة) من أسدية يتركب كل منها من:",
+        options: ["الميسم والقلم", "المتك والخيط", "المبيض والبويضة", "السبلة والبتلة"],
+        answer: 1,
+        hint: "السداة (Stamen) تتركب من خيط رفيع (Filament) ومتك (Anther) يحتوي حبوب اللقاح."
+      },
+      {
+        type: "mcq",
+        q: "في الإخصاب المزدوج، تندمج النواة الذكرية الثانية (N) مع النواتين القطبيتين (2N) لتكوين:",
+        options: ["الزيجوت (2N)", "الجنين (2N)", "نواة الإندوسبرم الأولية (3N)", "القصرة"],
+        answer: 2,
+        hint: "إندماج نواة ذكرية (N) مع النواتين القطبيتين (2N) ينتج نواة إندوسبرم ثلاثية المجموعة الصبغية (3N)."
+      },
+      {
+        type: "mcq",
+        q: "تكوّن ثمار بدون بذور نتيجة نمو وتطور المبيض دون حدوث إخصاب كما في الموز يُعرف بـ:",
+        options: ["التلقيح الخلطي", "الإثمار البكري (Parthenocarpy)", "تعدد الأجنة", "الكمون"],
+        answer: 1,
+        hint: "الإثمار البكري هو تكوين ثمار عذرية عديمة البذور لغياب الإخصاب مثل الموز والعنب الرازقي."
+      },
+      {
+        type: "mcq",
+        q: "أي من النباتات التالية يعتبر مثالاً على الإنبات الهوائي (Epigeal)؟",
+        options: ["الفول", "الذرة", "القمح", "الخروع والفاصوليا"],
+        answer: 3,
+        hint: "في الإنبات الهوائي تستطيل السويقة تحت الفلقية لتحمل الفلقات فوق سطح التربة كما في الخروع والفاصوليا والبصل."
+      },
+      {
+        type: "mcq",
+        q: "في حبة الذرة، يُغطى الجذير بغلاف واقٍ خاص يسمى:",
+        options: ["غمد الريشة (Coleoptile)", "غمد الجذير (Coleorhiza)", "القصرة", "الأليرون"],
+        answer: 1,
+        hint: "الجذير في حبة الذرة يُحاط بغمد الجذير (Coleorhiza) والريشة تُحاط بغمد الريشة (Coleoptile)."
+      },
+      {
+        type: "tf",
+        q: "وظيفة الخلية الأنبوبية في حبة اللقاح هي المحافظة على حيوية أنبوبة اللقاح ثم تختفي بعد الوصول للكيس الجنيني.",
+        answer: true,
+        hint: "تستقر في طرف الأنبوبة حتى تصل إلى النقير ثم تتلاشى بعد أداء دورها الحيوي."
+      },
+      {
+        type: "tf",
+        q: "تتحول أغلفة البويضة بعد حدوث الإخصاب لتكون غلاف الثمرة.",
+        answer: false,
+        hint: "أغلفة البويضة تتحول إلى قصرة البذرة (غلاف البذرة)، بينما جدار المبيض هو الذي يتحول لغلاف الثمرة."
+      },
+      {
+        type: "tf",
+        q: "الأزهار في نباتات ذوات الفلقة الواحدة تكون عادة رباعية أو خماسية الأوراق الزهرية.",
+        answer: false,
+        hint: "أزهار ذوات الفلقة الواحدة ثلاثية الأجزاء الزهرية (أو مضاعفاتها)، والرباعية والخماسية تميز ذوات الفلقتين."
+      },
+      {
+        type: "tf",
+        q: "في الإنبات الأرضي (Hypogeal) تنمو السويقة الجنينية العليا أسرع فتبقى الفلقات تحت سطح التربة مثل الفول والذرة.",
+        answer: true,
+        hint: "استطالة السويقة فوق الفلقية تبقي الفلقات مدفونة داخل التربة."
+      },
+      {
+        type: "tf",
+        q: "يتبقى جزء من النيوسيلة في بعض البذور ليخزن فيه الغذاء ويسمى بالبريسبرم كما في بذور البنجر.",
+        answer: true,
+        hint: "البريسبرم هو نسيج غذائي ناتج عن بقاء نسيج النيوسيلة كما في بذور نبات البنجر."
+      },
+
+      // --- المحاضرة الثانية: الشكل الظاهري للجذر والساق والتفريع ---
+      {
+        type: "mcq",
+        q: "تنشأ الجذور الجانبية (Lateral roots) في الجذر الابتدائي داخلياً من خلايا:",
+        options: ["البشرة (Epidermis)", "القشرة (Cortex)", "الطبقة المحيطية (Pericycle)", "الأندودرمس"],
+        answer: 2,
+        hint: "الجذور الجانبية منشؤها داخلي (Endogenous) وتخرج تحديداً من طبقة البريسيكل."
+      },
+      {
+        type: "mcq",
+        q: "تتميز نباتات الشورى (المنجروف) بوجود جذور عرضية متخصصة تسمى:",
+        options: ["جذور شادة", "جذور تنفسية (Pneumatophores)", "جذور ماصة", "جذور دعامية"],
+        answer: 1,
+        hint: "تنمو الجذور التنفسية رأسياً لأعلى فوق الطين لتزويد النبات بالأكسجين في البيئات المائية المشبعة."
+      },
+      {
+        type: "mcq",
+        q: "الجذور الوتدية اللفتية الشكل تقوم بوظيفة تخزين الغذاء كما في نبات:",
+        options: ["الجزر", "الفجل", "اللفت والبنجر", "البطاطا الحلوة"],
+        answer: 2,
+        hint: "اللفت والبنجر جذورها وتدية لفتية، بينما الجزر مخروطي، والفجل مغزلي، والبطاطا جذر درني عرضي."
+      },
+      {
+        type: "mcq",
+        q: "درنة نبات البطاطس عبارة عن تحور لـ:",
+        options: ["جذر وتدي", "جذر عرضي ليفي", "ساق أرضية مخزنة للغذاء", "ورقة حرشفية"],
+        answer: 2,
+        hint: "البطاطس ساق أرضية درنية تنتفخ بتخزين النشا وتحمل عيوناً (براعم)، بخلاف البطاطا الحلوة التي هي جذر."
+      },
+      {
+        type: "mcq",
+        q: "الكورمة (Corm) ساق أرضية ممتلئة بالغذاء وتتميز بوضوح العقد والسلاميات كما في نبات:",
+        options: ["البصل", "القلقاس", "الثوم", "البطاطس"],
+        answer: 1,
+        hint: "القلقاس ساق أرضية كورمية مقسمة لعقد وسلاميات واضحة وتنتج كورمات صغيرة تسمى الفكوك."
+      },
+      {
+        type: "mcq",
+        q: "تتحور البراعم الطرفية في نبات العنب لتكون أعضاء تسلق اسطوانية حساسة تسمى:",
+        options: ["أشواك", "محاليق ساقية", "جذور شادة", "سوق متورقة"],
+        answer: 1,
+        hint: "محلاق العنب ساق متحورة من البرعم الطرفي، مما يجعل استمرار نمو الساق تفريعاً كاذب المحور."
+      },
+      {
+        type: "mcq",
+        q: "التفرع صادق المحور ثنائي الجانب يظهر بوضوح في نبات:",
+        options: ["الكافور", "الدورانتا", "الدفلة", "الصنوبر"],
+        answer: 1,
+        hint: "في الدورانتا توجد ورقتان متقابلتان عند العقدة يخرج من إبط كل منهما فرع جانبي."
+      },
+      {
+        type: "mcq",
+        q: "السوق المتورقة التمثيلية (Cladodes) وحيدة السلامية نجدها في نبات:",
+        options: ["السفندر", "المهلنبيكيا", "كشك ألماظ (الأسبرجس)", "التين الشوكي"],
+        answer: 2,
+        hint: "الأسبرجس (كشك ألماظ) يتميز بسوق متورقة خضراء وحيدة السلامية تقوم بالبناء الضوئي."
+      },
+      {
+        type: "tf",
+        q: "تتميز الجذور بالانتحاء الضوئي الموجب والانتحاء الأرضي السالب.",
+        answer: false,
+        hint: "العكس تماماً: الجذور ذات انتحاء ضوئي سالب (تبتعد عن الضوء) وانتحاء أرضي موجب (تتجه للأسفل)."
+      },
+      {
+        type: "tf",
+        q: "الشعيرات الجذرية هي امتدادات أنبوبية خارجية لخلايا طبقة البشرة في الجذر.",
+        answer: true,
+        hint: "تنشأ الشعيرة الجذرية كبروز سطحي خارجي لإحدى خلايا طبقة البشرة في منطقة الشعيرات."
+      },
+      {
+        type: "tf",
+        q: "نباتات الفلقة الواحدة يستمر فيها الجذر الابتدائي طوال حياة النبات ولا يتلاشى.",
+        answer: false,
+        hint: "الجذر الابتدائي في ذوات الفلقة يموت مبكراً وتستبدله النباتات بمجموع جذري ليفي عرضي."
+      },
+      {
+        type: "tf",
+        q: "الجذور الشادة المتقلصة تعمل على شد الأبصال والكورمات إلى مستوى مناسب في التربة.",
+        answer: true,
+        hint: "تنقبض هذه الجذور لجذب الساق الأرضية لأسفل لحمايتها وتوفير الرطوبة الملائمة."
+      },
+      {
+        type: "tf",
+        q: "تتفرع الريزومات غالباً تفرعاً من النوع صادق المحور المستمر.",
+        answer: false,
+        hint: "تتفرع الريزومات غالباً بتفرع كاذب المحور (Sympodial)."
+      },
+      {
+        type: "tf",
+        q: "البصلة ساق أرضية قرصية قصيرة متقاربة العقد وتغلفها قواعد أوراق شحمية مخزنة.",
+        answer: true,
+        hint: "الساق في البصلة قرصية مختزلة، والجزء الأكبر المتشحم هو قواعد أوراق لحمية."
+      },
+
+      // --- المحاضرة الثالثة: الشكل الظاهري وتشريح الأوراق ---
+      {
+        type: "mcq",
+        q: "الانتفاخ الوسادي عند قاعدة عنق الورقة (Pulvinus) يميز نباتات مثل:",
+        options: ["البقدونس والكرفس", "الذرة والقمح", "البونسيانا والفاصوليا", "الكافور"],
+        answer: 2,
+        hint: "قاعدة الورقة تكون منتفخة على شكل وسادة (Pulvinus) في العائلة البقولية كالبونسيانا والفاصوليا."
+      },
+      {
+        type: "mcq",
+        q: "الأذينات الشوكية (Spiny stipules) توجد عند قواعد أوراق نبات:",
+        options: ["البسلة", "الورد", "النبق (السدر)", "الملوخية"],
+        answer: 2,
+        hint: "تتحور الأذينات إلى أشواك صلبة في نبات النبق لحمايته من الرعي وتقليل الفقد."
+      },
+      {
+        type: "mcq",
+        q: "الورقة التي تأخذ شكلاً درعياً (Peltate) يتصل عنقها بوسط نصلها كما في نبات:",
+        options: ["أبو خنجر", "الكافور", "الصنوبر", "البصل"],
+        answer: 0,
+        hint: "ورقة نبات أبو خنجر دائرية تقريباً ويتصل عنقها بمركز النصل درعياً."
+      },
+      {
+        type: "mcq",
+        q: "التعريق المتوازي العرضي (Parallel costal) ينتشر في أوراق نبات:",
+        options: ["القمح", "الذرة", "الموز", "العنب"],
+        answer: 2,
+        hint: "يخرج في ورقة الموز عرق وسطي سميك تخرج منه عروق فرعية متوازية تتجه نحو الحافة عرضياً."
+      },
+      {
+        type: "mcq",
+        q: "تخرج الوريقات جميعها من نقطة واحدة في نهاية عنق الورقة في الأوراق المركبة الـ:",
+        options: ["الريشية الفردية", "الريشية الزوجية", "الراحية (Palmately compound)", "المتضاعفة"],
+        answer: 2,
+        hint: "الأوراق المركبة الراحية مثل الترمس والأراليا تخرج وريقاتها شعاعياً من قمة العنق."
+      },
+      {
+        type: "mcq",
+        q: "نبات الدفلة يتميز بنظام ترتيب أوراق على الساق من النوع:",
+        options: ["المتبادل (الحلزوني)", "المتقابل", "السواري (Whorled)", "القمي"],
+        answer: 2,
+        hint: "توجد أكثر من ورقتين عند كل عقدة مرتبة في حلقة سوارية في نبات الدفلة."
+      },
+      {
+        type: "mcq",
+        q: "أي من النباتات التالية يحتوي على أوراق متخصصة صائدة للحشرات بشكل جرة ذات غطاء؟",
+        options: ["الديونيا (خناق الذباب)", "نبات الجرة (Nepenthes)", "حامول الماء", "الدروسيرا"],
+        answer: 1,
+        hint: "نبات النبنس (Nepenthes) يتحور نصله إلى وعاء أو جرة تعلوها زائدة كغطاء وبداخلها سائل هاضم."
+      },
+      {
+        type: "tf",
+        q: "يمكن تمييز الورقة البسيطة عن وريقة الورقة المركبة بوجود برعم إبطي عند قاعدة عنق الورقة البسيطة.",
+        answer: true,
+        hint: "الورقة تحمل برعماً إبطياً عند اتصالها بالساق، بينما وريقات الورقة المركبة تخلو من البراعم الإبطية."
+      },
+      {
+        type: "tf",
+        q: "حافة نصل الورقة في نبات الملوخية ووريقات الورد حافة كاملة غير مسننة.",
+        answer: false,
+        hint: "حافة الورقة في الملوخية ووريقات الورد منشارية (Serrate)."
+      },
+      {
+        type: "tf",
+        q: "الأوراق الحرشفية خالية تماماً من صبغة الكلوروفيل ولذلك لا تقوم بعملية البناء الضوئي ووظيفتها الوقاية.",
+        answer: true,
+        hint: "الأوراق الحرشفية رقيقة بنية أو باهتة تغلف البراعم والسيقان الأرضية للحماية."
+      },
+      {
+        type: "tf",
+        q: "أوراق نبات الكالانشو (Bryophyllum) تتحور للقيام بوظيفة التكاثر الخضري بإنتاج بادرات على حوافها.",
+        answer: true,
+        hint: "تتشكل نباتات صغيرة كاملة مع جذور عرضية على حواف النصل تتساقط لتنمو لنباتات مستقلة."
+      },
+      {
+        type: "tf",
+        q: "تكون الثغور في الورقة مغلقة نهاراً أثناء التمثيل الضوئي وتفتح ليلاً لتوفير الطاقة.",
+        answer: false,
+        hint: "تفتح الثغور نهاراً لامتصاص CO2 للبناء الضوئي وتغلق ليلاً لتقليل فقد الماء."
+      },
+
+      // --- المحاضرة الرابعة: الخلية النباتية وعضياتها ومكوناتها غير الحية ---
+      {
+        type: "mcq",
+        q: "يرجع الفضل في اكتشاف الخلية وصياغة اسمها لأول مرة عام 1665م إلى العالم البريطاني:",
+        options: ["شلايدن", "فيرشو", "روبرت هوك", "روبرت براون"],
+        answer: 2,
+        hint: "فحص روبرت هوك خلايا الفلين بمجهره البسيط وأطلق اسم 'خلية' على التجاويف الشبيهة بخلايا النحل."
+      },
+      {
+        type: "mcq",
+        q: "تتميز الخلايا بدائية النواة (Prokaryotes) عن حقيقية النواة بغياب:",
+        options: ["السيتوبلازم", "الغشاء النووي والميتوكوندريا والشبكة الإندوبلازمية", "الريبوسومات", "المادة الوراثية DNA"],
+        answer: 1,
+        hint: "البدائيات كالبكتيريا تخلو من الغشاء النووي ومن جميع العضيات الغشائية كالميتوكوندريا والشبكة وأجسام جولجي."
+      },
+      {
+        type: "mcq",
+        q: "الغشاء الداخلي للميتوكوندريا ينثني ليكون نتوءات أصبعية تُعرف بالأعراف (Cristae) وظيفتها:",
+        options: ["بناء السليلوز", "زيادة مساحة سطح التفاعلات التنفسية وإنتاج ATP", "هضم البروتين ذاتياً", "تخزين الماء الزائد"],
+        answer: 1,
+        hint: "الأعراف تزيد بشدة المساحة المتاحة للإنزيمات التنفسية وسلسلة نقل الإلكترونات لتصنيع ATP."
+      },
+      {
+        type: "mcq",
+        q: "البلاستيدات عديمة اللون التي تتخصص في تصنيع وتخزين النشا تسمى:",
+        options: ["Elaioplasts", "Proteinoplasts", "Amyloplasts", "Chromoplasts"],
+        answer: 2,
+        hint: "الأميلوبلاست (Amyloplasts) مسؤولة عن تكوين وتخزين النشا في الأعضاء المدخرة كالبطاطس."
+      },
+      {
+        type: "mcq",
+        q: "الغشاء المفرد المحيط بالفجوة العصارية والذي يفصلها عن السيتوبلازم يُعرف بـ:",
+        options: ["البروتوبلاست", "التونوبلاست (Tonoplast)", "الكيوتيكل", "الصفيحة الوسطى"],
+        answer: 1,
+        hint: "الغشاء الفجوي (Tonoplast) هو الغشاء الحيوي شبه المنفذ المنظم للتبادل الإسموزي بين الفجوة والسيتوبلازم."
+      },
+      {
+        type: "mcq",
+        q: "الصبغات القابلة للذوبان في الماء والتي تكسب العصير الفجوي والأزهار ألواناً حمراء أو زرقاء هي:",
+        options: ["الكلوروفيل", "الكاروتين", "الأنثوسيانين (Anthocyanin)", "الزانثوفيل"],
+        answer: 2,
+        hint: "الأنثوسيانين صبغة ذائبة في ماء العصير الفجوي، بينما الكلوروفيل والكاروتينات توجد في البلاستيدات."
+      },
+      {
+        type: "mcq",
+        q: "حبيبات النشا في درنات البطاطس توصف بأنها بيضية وغالباً:",
+        options: ["بسيطة لا مركزية السرة (Eccentric)", "مركبة مركزية السرة", "عديدة السرر ومتماثلة", "خالية من السرة تماماً"],
+        answer: 0,
+        hint: "في البطاطس تقع السرة قرب الطرف الضيق وتنمو الحلقات باتجاه القطب البعيد فتبدو لا مركزية."
+      },
+      {
+        type: "mcq",
+        q: "بلورات كربونات الكالسيوم التي تتدلى من جدر خلايا بشرة أوراق التين المطاط (الفيكس) تسمى:",
+        options: ["الرافيدات الإبرية", "البلورات النجمية", "الحوصلة الحجرية (Cystolith)", "حبيبات الأليرون"],
+        answer: 2,
+        hint: "الحوصلة الحجرية عبارة عن عنقود متدلٍ من بلورات كربونات الكالسيوم داخل خلايا بشرية ضخمة."
+      },
+      {
+        type: "mcq",
+        q: "حبيبات الأليرون المخزنة في إندوسبرم بذور نبات الخروع تتكون أساساً من:",
+        options: ["نشا وسليلوز", "جسم بلوري مضلع وجسم كروي بروتيني", "قطرات دهن وتانينات", "بلورات أكسالات الكالسيوم"],
+        answer: 1,
+        hint: "حبة الأليرون في الخروع تحوي جسماً بلورياً بروتينياً (Crystalloid) وجسماً كروياً (Globoid)."
+      },
+      {
+        type: "tf",
+        q: "تمتلك الميتوكوندريا والبلاستيدات الخضراء جزيئات DNA خاصة بها تمكنها من الانقسام الذاتي.",
+        answer: true,
+        hint: "تحتوي الميتوكوندريا والبلاستيدات على دنا دائري وريبوسومات خاصة قادرة على التضاعف شبه المستقل."
+      },
+      {
+        type: "tf",
+        q: "الليسوسومات تحتوي على إنزيمات هاضمة قد تحلل محتويات الخلية تحليلاً ذاتياً عند موتها.",
+        answer: true,
+        hint: "الليسوسومات هي الأجسام المحللة الغنية بالإنزيمات الحلمئية."
+      },
+      {
+        type: "tf",
+        q: "الخلايا البرنشيمية العادية لطبقة البشرة تكون غنية بالبلاستيدات الخضراء وتقوم بالبناء الضوئي بكفاءة.",
+        answer: false,
+        hint: "خلايا البشرة شفافة عديمة البلاستيدات ما عدا الخلايا الحارسة ونباتات الظل والنباتات المائية."
+      },
+      {
+        type: "tf",
+        q: "الروابط السيتوبلازمية (البلزموديزماتا) هي قنوات حية تخترق النقر لتصل بين بروتوبلاست الخلايا المتجاورة.",
+        answer: true,
+        hint: "يبلغ قطرها 400-500 أنجستروم وتعمل كمسارات نقل حيوية مستمرة."
+      },
+      {
+        type: "tf",
+        q: "حبيبات النشا في الأرز والشوفان حبيبات بسيطة كبيرة يسهل تمييز سرتها تحت المجهر.",
+        answer: false,
+        hint: "حبيبات النشا في الأرز والشوفان مركبة صغيرة جداً تتكون من 4 إلى 100 حبيبة جزئية مجمعة."
+      },
+
+      // --- المحاضرة الخامسة: الجدار الخلوي، الانقسام، والأنسجة المستديمة ---
+      {
+        type: "mcq",
+        q: "المادة الكيميائية الأساسية التي تشكل النسبة الكبرى في تكوين الصفيحة الوسطى هي:",
+        options: ["السليلوز", "اللجنين", "البكتين (بكتات الكالسيوم والمغنيسيوم)", "السوبرين"],
+        answer: 2,
+        hint: "الصفيحة الوسطى المترسبة أولاً تتكون أساساً من مواد بكتينية تلصق الخلايا ببعضها."
+      },
+      {
+        type: "mcq",
+        q: "في دورة الخلية، يحدث تضاعف المادة الوراثية (DNA) وازدواج الكروماتيدات أثناء مرحلة:",
+        options: ["النمو الأول (G1)", "بناء وتضاعف الدنا (S phase)", "النمو الثاني (G2)", "الطور الاستوائي"],
+        answer: 1,
+        hint: "مرحلة التركيب (S) في الطور البيني هي المسؤولة عن نسخ وتضاعف الحمض النووي DNA."
+      },
+      {
+        type: "mcq",
+        q: "تترتب الكروموسومات وتصطف في المستوى الاستوائي وترتبط بخيوط المغزل بالسنترومير في الطور:",
+        options: ["التمهيدي", "الاستوائي (Metaphase)", "الانفصالي", "النهائي"],
+        answer: 1,
+        hint: "في الطور الاستوائي تكتمل خيوط المغزل وتصطف السنتروميرات عند خط استواء الخلية."
+      },
+      {
+        type: "mcq",
+        q: "تحدث ظاهرة العبور الوراثي وتبادل قطع الكروماتيدات غير الشقيقة في الانقسام الميوزي خلال:",
+        options: ["الطور الاستوائي الأول", "الطور التمهيدي الأول (Prophase I)", "الطور الانفصالي الثاني", "الطور النهائي الأول"],
+        answer: 1,
+        hint: "يحدث العبور الوراثي في التمهيدي الأول بين أزواج الكروموسومات المتماثلة لضمان التنوع الوراثي."
+      },
+      {
+        type: "mcq",
+        q: "النسيج الميكانيكي الحي المرن الذي تتميز جدره بتغلظات غير منتظمة من السليلوز والبكتين هو النسيج:",
+        options: ["البرنشيمي", "الكولنشيمي (Collenchyma)", "الاسكلرنشيمي", "البريدرم"],
+        answer: 1,
+        hint: "النسيج الكولنشيمي نسيج دعامي حي مرن غير ملجنن يدعم الأعناق وسيقان ذوات الفلقتين النامية."
+      },
+      {
+        type: "mcq",
+        q: "الخلايا الحجرية الموجودة في ثمار الكمثرى وقشور بذور الكرز تنتمي إلى الأنسجة:",
+        options: ["البرنشيمية الهوائية", "الكولنشيمية الزاوية", "الاسكلرنشيمية (الاسكلريدات)", "الإنشائية"],
+        answer: 2,
+        hint: "الخلايا الحجرية اسكلريدات (Sclereids) ميتة ذات جدر ثانوية صلبة وشديدة التلجنن."
+      },
+      {
+        type: "tf",
+        q: "الانقسام الميتوزي في الخلايا الجسدية ينتج خليتين جديدتين بكل منهما نصف عدد الكروموسومات (1N).",
+        answer: false,
+        hint: "الميتوزي ينتج خليتين متطابقتين للخلية الأم بالعدد الكامل ثنائي الصبغة (2N)؛ الميوزي هو المنصف (1N)."
+      },
+      {
+        type: "tf",
+        q: "الجدار الخلوي الثانوي قابل للتمدد والزيادة في المساحة السطحية مع نمو النبات.",
+        answer: false,
+        hint: "الجدار الابتدائي هو القابل للتمدد؛ بينما الجدار الثانوي صلب وثابت لا يسمح بزيادة مساحة الخلية."
+      },
+      {
+        type: "tf",
+        q: "تتميز الخلايا المرستيمية بجدر سليلوزية رقيقة وسيتوبلازم كثيف ونواة كبيرة وخلوها من المسافات البينية.",
+        answer: true,
+        hint: "هذه الصفات التشريحية تتيح لها سرعة وكفاءة الانقسام وتكوين خلايا نباتية جديدة."
+      },
+      {
+        type: "tf",
+        q: "يندر وجود النسيج الكولنشيمي في الجذور، وينعدم وجوده تماماً في نباتات ذوات الفلقة الواحدة.",
+        answer: true,
+        hint: "الكولنشيما نسيج مميز لأعناق وأركان سيقان ذوات الفلقتين ويغيب في ذوات الفلقة الواحدة والجذور."
+      },
+      {
+        type: "tf",
+        q: "في الطور الانفصالي الأول من الانقسام الميوزي ينقسم السنترومير طولياً كما في الميتوزي تماماً.",
+        answer: false,
+        hint: "في الانفصالي الأول تنفصل الكروموسومات المتماثلة دون انقسام السنتروميرات؛ وينقسم السنترومير في الانفصالي الثاني."
+      },
+
+      // --- المحاضرة السادسة: الأنسجة المركبة والتشريح الداخلي والتأثيرات البيئية ---
+      {
+        type: "mcq",
+        q: "تأخذ الخلايا الحارسة للثغور شكلاً صولجانياً أو عظمياً (Dumbbell-shaped) في نباتات:",
+        options: ["القطن والملوخية", "الفصيلة النجيلية والسعدية (ذوات الفلقة)", "البقوليات", "القرنفل والمنثور"],
+        answer: 1,
+        hint: "الثغور الصولجانية العظمية المحاطة بخلايا مساعدة تميز أوراق نباتات الفصيلة النجيلية."
+      },
+      {
+        type: "mcq",
+        q: "خروج الماء السائل على هيئة قطرات من الثغور المائية عند نهايات العروق يسمى بظاهرة:",
+        options: ["النتح (Transpiration)", "الإدماع (Guttation)", "التشرب", "البناء الضوئي"],
+        answer: 1,
+        hint: "الإدماع هو خروج قطرات الماء السائل ليلاً أو في الصباح الباكر بفعل الضغط الجذري عبر الثغور المائية."
+      },
+      {
+        type: "mcq",
+        q: "النسيج الوقائي الثانوي الذي يحل محل البشرة الممزقة في السيقان الخشبية المسنة هو:",
+        options: ["الكولنشيما", "البريدرم (Periderm)", "اللحاء الابتدائي", "الإندودرمس"],
+        answer: 1,
+        hint: "البريدرم يتكون من الفلين والكامبيوم الفليني والقشرة الثانوية لحماية السيقان والجذور المسنة."
+      },
+      {
+        type: "mcq",
+        q: "التيلوزات (Tyloses) هي بروزات كروية تتكون داخل تجاويف أوعية الخشب نتيجة تمدد خلايا:",
+        options: ["ألياف اللحاء", "البرنشيما الملاصقة للأوعية عبر النقر", "الخلايا الحارسة", "الكامبيوم الفليني"],
+        answer: 1,
+        hint: "تنشأ التيلوزات من تمدد خلايا البرنشيما الخشبية لسد الأوعية المتوقفة أو المصابة أو المجروحة."
+      },
+      {
+        type: "mcq",
+        q: "الحزم الوعائية الجانبية المفتوحة (Collateral open) تميز سيقان نباتات ذوات الفلقتين لاحتوائها على:",
+        options: ["خشب أول فقط", "كامبيوم حزمي بين الخشب واللحاء", "ثغور مائية", "لحائين داخلي وخارجي"],
+        answer: 1,
+        hint: "وجود الكامبيوم الحزمي بين الخشب واللحاء يعطي الحزمة صفة 'مفتوحة' لتكوين أنسجة ثانوية."
+      },
+      {
+        type: "mcq",
+        q: "تترتب الحزم الوعائية القطرية (Radial bundles) حيث يتبادل الخشب واللحاء على أنصاف أقطار مختلفة في:",
+        options: ["سيقان ذوات الفلقة", "جذور النباتات", "نصال الأوراق", "قواعد البتلات"],
+        answer: 1,
+        hint: "الحزم القطرية صفة تشريحية مميزة وثابتة للجذور في مغطاة البذور."
+      },
+      {
+        type: "mcq",
+        q: "الخشب الصميمي (Heartwood) في جذوع الأشجار المسنة يتميز بأنه:",
+        options: ["داكن اللون غير نشط في التوصيل وممتلئ بالدعامة والتيلوزات", "فاتح اللون ونشط في نقل الماء", "يتكون من خلايا برنشيمية حية فقط", "ينشأ في بداية فصل الربيع فقط"],
+        answer: 0,
+        hint: "الخشب الصميمي قديم ومسدود بالمواد الراتنجية والدباغية والتيلوزات ويوفر الدعامة الميكانيكية."
+      },
+      {
+        type: "mcq",
+        q: "تتحور النباتات الملحية (Halophytes) لمقاومة ملوحة التربة برفع الضغط الإسموزي لعصيرها الخلوي حتى:",
+        options: ["10 ضغط جوي", "25 ضغط جوي", "80 ضغط جوي", "120 ضغط جوي"],
+        answer: 2,
+        hint: "يرتفع الضغط الإسموزي في النباتات الملحية حتى 80 ضغط جوي لسحب الماء ضد الجهد الإسموزي للتربة."
+      },
+      {
+        type: "mcq",
+        q: "تتوزع الحزم الوعائية الجانبية المغلقة في ساق نبات ذو فلقة واحدة (مثل الذرة) في شكل:",
+        options: ["حلقة واحدة منتظمة", "حزم مبعثرة داخل النسيج الأساسي", "حزمتين قطريتين فقط", "نجمة مركزية"],
+        answer: 1,
+        hint: "في سيقان ذوات الفلقة تكون الحزم مبعثرة في النسيج الأساسي بدون تمايز لقشرة ونخاع محددين."
+      },
+      {
+        type: "tf",
+        q: "العديسات (Lenticels) هي فتحات تنفسية مخلخلة في نسيج البريدرم تسمح بالتبادل الغازي في السيقان الخشبية.",
+        answer: true,
+        hint: "العديسات تعوض غياب الثغور وتسمح بمرور الغازات عبر طبقات الفلين الكتيمة."
+      },
+      {
+        type: "tf",
+        q: "تتميز القصيبات (Tracheids) بأنها نهاياتها مثقوبة بالكامل بصفائح انثقاب واسعة تشبه الأوعية الخشبية.",
+        answer: false,
+        hint: "القصيبات أطرافها مغلقة ومستدقة وتمرر الماء عبر النقر؛ بينما الأوعية تنفرد بصفائح الانثقاب المثقوبة."
+      },
+      {
+        type: "tf",
+        q: "تتميز النباتات المائية المغمورة مثل الأيلوديا بتطور كبير في الأنسجة الخشبية والدعامية المقواة.",
+        answer: false,
+        hint: "الأنسجة الوعائية والدعامية ضامرة جداً في النباتات المغمورة لكون الماء يدعم جسم النبات وتكثر البرنشيما الهوائية."
+      },
+      {
+        type: "tf",
+        q: "توجد الثغور الغائرة في منخفضات تحميها الشعيرات لتقليل معدل النتح في النباتات الجفافية والصحراوية.",
+        answer: true,
+        hint: "الثغور الغائرة من أبرز التحورات التشريحية لتقليل فقد بخار الماء في البيئات القاحلة."
+      },
+      {
+        type: "tf",
+        q: "الحزم الوعائية في نباتات القرعيات تسمى حزم جانبية ذات لحائين (Bicollateral).",
+        answer: true,
+        hint: "يوجد اللحاء على كلا الجانبين الخارجي والداخلي للكتلة الخشبية في سيقان القرعيات."
+      },
+      {
+        type: "tf",
+        q: "الخلايا الغربالية في نسيج اللحاء تفقد أنويتها عند النضج وتعتمد على الخلايا المرافقة في تنظيم وظائفها.",
+        answer: true,
+        hint: "الأنبوب الغربالي الناضج يفقد النواة، وتقوم الخلية المرافقة ذات النواة الكبيرة بإمداده بالطاقة والمواد."
+      }
+    ];
+
+    /* =========================================================
+       AUDIO SYNTHESIZER (Web Audio API)
+       ========================================================= */
+    class SoundFX {
+      constructor() { this.ctx = null; }
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+      playCorrect() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+      playWrong() {
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.2);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+      playFanfare() {
+        this.init();
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const time = this.ctx.currentTime + idx * 0.1;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, time);
+          gain.gain.setValueAtTime(0.22, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(time);
+          osc.stop(time + 0.4);
+        });
+      }
+    }
+    const sound = new SoundFX();
+
+    /* =========================================================
+       CONFETTI CANVAS
+       ========================================================= */
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let confettiList = [];
+    let confettiActive = false;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startConfetti() {
+      resizeCanvas();
+      confettiList = [];
+      const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 70; i++) {
+        confettiList.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.7) * 16,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10
+        });
+      }
+      confettiActive = true;
+      requestAnimationFrame(updateConfetti);
+    }
+
+    function updateConfetti() {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      confettiList.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vrot;
+        if (p.y < canvas.height) alive = true;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+      if (alive) requestAnimationFrame(updateConfetti);
+      else {
+        confettiActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* =========================================================
+       LOGIC CONTROLLER
+       ========================================================= */
+    let filteredPool = [];
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let mistakes = [];
+    let isAnswered = false;
+    let selectedType = 'all';
+
+    // UI Refs
+    const screenSetup = document.getElementById('screen-setup');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResult = document.getElementById('screen-result');
+
+    const typeChips = document.querySelectorAll('#type-selector .chip-btn');
+    const questionSlider = document.getElementById('question-slider');
+    const rangeValBadge = document.getElementById('range-val-badge');
+    const maxLimitLabel = document.getElementById('max-limit');
+    const btnStart = document.getElementById('btn-start');
+
+    const metaProgress = document.getElementById('meta-progress');
+    const metaType = document.getElementById('meta-type');
+    const progressFill = document.getElementById('progress-fill');
+    const questionText = document.getElementById('question-text');
+    const optionsBox = document.getElementById('options-box');
+    const feedbackBox = document.getElementById('feedback-box');
+    const btnNext = document.getElementById('btn-next');
+    const btnRestart = document.getElementById('btn-restart');
+
+    // Update Slider Bounds Based on Question Type
+    function updatePoolAndLimits() {
+      filteredPool = plantQuestions.filter(q => {
+        if (selectedType === 'all') return true;
+        return q.type === selectedType;
+      });
+
+      const count = filteredPool.length;
+      questionSlider.max = count;
+      maxLimitLabel.textContent = `الحد الأقصى: ${count}`;
+
+      if (parseInt(questionSlider.value, 10) > count) {
+        questionSlider.value = count;
+      }
+      rangeValBadge.textContent = `${questionSlider.value} سؤال`;
+    }
+
+    typeChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        typeChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedType = chip.dataset.type;
+        updatePoolAndLimits();
+      });
+    });
+
+    questionSlider.addEventListener('input', () => {
+      rangeValBadge.textContent = `${questionSlider.value} سؤال`;
+    });
+
+    updatePoolAndLimits();
+
+    // Start Quiz
+    btnStart.addEventListener('click', () => {
+      const neededCount = parseInt(questionSlider.value, 10);
+
+      // Clone and Shuffle Pool
+      const pool = [...filteredPool];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      activeQuestions = pool.slice(0, neededCount);
+      currentIndex = 0;
+      score = 0;
+      mistakes = [];
+
+      switchScreen(screenQuiz);
+      renderQuestion();
+    });
+
+    function switchScreen(target) {
+      [screenSetup, screenQuiz, screenResult].forEach(s => s.classList.remove('active'));
+      target.classList.add('active');
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      feedbackBox.style.display = 'none';
+      btnNext.style.display = 'none';
+
+      const current = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+
+      metaProgress.textContent = `السؤال ${currentIndex + 1} من ${total}`;
+      metaType.textContent = current.type === 'tf' ? 'صح أو خطأ' : 'اختيار من متعدد';
+      progressFill.style.width = `${(currentIndex / total) * 100}%`;
+
+      questionText.textContent = current.q;
+      optionsBox.innerHTML = '';
+
+      if (current.type === 'tf') {
+        optionsBox.className = 'options-container tf-container';
+
+        const btnTrue = document.createElement('button');
+        btnTrue.className = 'option-btn tf-btn';
+        btnTrue.innerHTML = '✔ صـح';
+        btnTrue.onclick = () => handleAnswer(true, btnTrue);
+
+        const btnFalse = document.createElement('button');
+        btnFalse.className = 'option-btn tf-btn';
+        btnFalse.innerHTML = '✖ خـطـأ';
+        btnFalse.onclick = () => handleAnswer(false, btnFalse);
+
+        optionsBox.appendChild(btnTrue);
+        optionsBox.appendChild(btnFalse);
+      } else {
+        optionsBox.className = 'options-container';
+        const letters = ['أ', 'ب', 'ج', 'د'];
+        current.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.innerHTML = `
+            <div style="display: flex; align-items: center;">
+              <span class="option-badge">${letters[idx]}</span>
+              <span>${optText}</span>
+            </div>
+          `;
+          btn.onclick = () => handleAnswer(idx, btn);
+          optionsBox.appendChild(btn);
+        });
+      }
+    }
+
+    function handleAnswer(userChoice, targetBtn) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const current = activeQuestions[currentIndex];
+      const buttons = optionsBox.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.classList.add('disabled'));
+
+      const isCorrect = (userChoice === current.answer);
+
+      if (isCorrect) {
+        score++;
+        targetBtn.classList.add('selected-correct');
+        sound.playCorrect();
+        showFeedback(true, `إجابة صحيحة ومتقنة! ${current.hint ? '💡 ' + current.hint : ''}`);
+      } else {
+        targetBtn.classList.add('selected-wrong');
+        sound.playWrong();
+        mistakes.push({
+          question: current.q,
+          correct: current.type === 'tf' ? (current.answer ? 'صح' : 'خطأ') : current.options[current.answer],
+          hint: current.hint
+        });
+
+        if (current.type === 'tf') {
+          buttons.forEach(b => {
+            if ((current.answer && b.innerHTML.includes('صـح')) || (!current.answer && b.innerHTML.includes('خـطـأ'))) {
+              b.classList.add('selected-correct');
+            }
+          });
+        } else {
+          if (buttons[current.answer]) {
+            buttons[current.answer].classList.add('selected-correct');
+          }
+        }
+
+        showFeedback(false, `إجابة غير صحيحة! ${current.hint ? 'توضيح: ' + current.hint : ''}`);
+      }
+
+      btnNext.style.display = 'block';
+    }
+
+    function showFeedback(correct, msg) {
+      feedbackBox.textContent = msg;
+      feedbackBox.className = `feedback-note ${correct ? 'feedback-correct' : 'feedback-wrong'}`;
+      feedbackBox.style.display = 'block';
+    }
+
+    btnNext.addEventListener('click', () => {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      progressFill.style.width = '100%';
+      switchScreen(screenResult);
+
+      const total = activeQuestions.length;
+      const wrongCount = total - score;
+      const percent = Math.round((score / total) * 100);
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-correct').textContent = score;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('result-percent').textContent = `${percent}%`;
+
+      const title = document.getElementById('result-title');
+      const badge = document.getElementById('result-badge');
+
+      if (percent >= 90) {
+        title.textContent = "أداء استثنائي وتفوق باهر! 🌿🌟";
+        badge.textContent = "درجة امتياز";
+        sound.playFanfare();
+        startConfetti();
+      } else if (percent >= 75) {
+        title.textContent = "مستوى متقدم ومتقن للمقرر! 👏";
+        badge.textContent = "جيد جداً";
+        sound.playFanfare();
+      } else if (percent >= 50) {
+        title.textContent = "اجتياز جيد مع الحاجة لتعزيز بعض المفاهيم 👍";
+        badge.textContent = "ناجح";
+      } else {
+        title.textContent = "تحتاج إلى مراجعة محاضرات النبات بتركيز 📖";
+        badge.textContent = "فرصة للتحسين";
+      }
+
+      const mistakesWrapper = document.getElementById('mistakes-wrapper');
+      const mistakesList = document.getElementById('mistakes-list');
+      mistakesList.innerHTML = '';
+
+      if (mistakes.length > 0) {
+        mistakesWrapper.style.display = 'block';
+        mistakes.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'mistake-item';
+          div.innerHTML = `
+            <strong>${m.question}</strong><br/>
+            <span style="color: #34d399;">الإجابة الصحيحة: ${m.correct}</span>
+            ${m.hint ? `<br/><span style="color: var(--text-muted); font-size: 0.8rem;">${m.hint}</span>` : ''}
+          `;
+          mistakesList.appendChild(div);
+        });
+      } else {
+        mistakesWrapper.style.display = 'none';
+      }
+    }
+
+    btnRestart.addEventListener('click', () => {
+      switchScreen(screenSetup);
+    });
+  </script>
+</body>
+</html>
